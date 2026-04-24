@@ -1,0 +1,34 @@
+{
+  "rooms": [
+    {
+      "roomid": 901,
+      "roomName": "STUB-ALPHA",
+      "type": "Single",
+      "accessible": false,
+      "image": "https://www.mwtestconsultancy.co.uk/img/testroom.jpg",
+      "description": "Fixture room injected by Cypress intercept — validates that the UI renderer consumes stubbed API payloads without modification.",
+      "features": ["WiFi", "TV"],
+      "roomPrice": 89
+    },
+    {
+      "roomid": 902,
+      "roomName": "STUB-BETA",
+      "type": "Double",
+      "accessible": true,
+      "image": "https://www.mwtestconsultancy.co.uk/img/testroom.jpg",
+      "description": "Second fixture room — confirms multi-card rendering from a fully stubbed response payload.",
+      "features": ["WiFi", "TV", "Safe"],
+      "roomPrice": 129
+    },
+    {
+      "roomid": 903,
+      "roomName": "STUB-GAMMA",
+      "type": "Suite",
+      "accessible": true,
+      "image": "https://www.mwtestconsultancy.co.uk/img/testroom.jpg",
+      "description": "Third fixture room — validates graceful rendering of premium Suite room type from controlled fixture data.",
+      "features": ["WiFi", "TV", "Safe", "Views"],
+      "roomPrice": 199
+    }
+  ]
+}
