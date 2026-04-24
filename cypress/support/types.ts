@@ -1,6 +1,3 @@
-// Shared domain interfaces used across the test suite and support commands.
-// Keep them here so commands.ts, page objects, and spec files share one source of truth.
-
 export interface AuthResponse {
   token: string;
 }

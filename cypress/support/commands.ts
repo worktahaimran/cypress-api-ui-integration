@@ -1,28 +1,13 @@
 import type { AuthResponse } from './types';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// cy.loginViaApi
-// ─────────────────────────────────────────────────────────────────────────────
-// Authenticates directly against the /auth/login REST endpoint rather than
-// navigating the login UI.  The strategy is deliberate:
-//
-//   1. Login UI tests belong in their own dedicated spec.  Every other spec
-//      that simply NEEDS an authenticated session wastes cycles by clicking
-//      through the same form — that's not a test, it's friction.
-//
-//   2. A cy.request round-trip takes ~200 ms vs. the 1–3 s required to load
-//      the login page, type credentials, and handle the redirect.  In a suite
-//      of 50 tests, that headroom compounds into minutes of saved CI time.
-//
-//   3. UI-driven logins carry a failure surface (network blip, animation
-//      timing, DOM structure change) that has nothing to do with the business
-//      logic under test.  Removing them reduces false negatives.
-//
-// The token returned by the API is set as a browser cookie named "token" so
-// that subsequent page visits and XHR calls made by the SPA are authenticated.
-// It is also wrapped as a Cypress alias (@authToken) for any test that needs
-// the raw value in a .then() chain.
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * Authenticates directly against the /auth/login REST endpoint rather than
+ * navigating the login UI. Skips UI friction, saves ~1–3 s per test, and
+ * eliminates false negatives caused by login-page timing or DOM changes.
+ *
+ * Sets the returned token as a `token` browser cookie (mirrors real login)
+ * and exposes it as a `@authToken` alias for downstream `.then()` chains.
+ */
 Cypress.Commands.add('loginViaApi', (username: string, password: string): void => {
   cy.request<AuthResponse>({
     method: 'POST',
@@ -43,16 +28,12 @@ Cypress.Commands.add('loginViaApi', (username: string, password: string): void =
 
     const { token } = response.body;
 
-    // Persist as a browser cookie so the SPA attaches it on every in-browser
-    // request after cy.visit() — mirrors what the real login page does.
     cy.setCookie('token', token, {
       path: '/',
       httpOnly: false,
       secure: false,
     });
 
-    // Alias lets downstream .then() chains read the token without another
-    // cy.getCookie() call.
     cy.wrap(token).as('authToken');
   });
 });

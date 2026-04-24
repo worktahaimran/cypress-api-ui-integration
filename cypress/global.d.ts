@@ -1,9 +1,4 @@
-// Augments the Cypress namespace so TypeScript provides correct intellisense
-// and compile-time type checking for every custom command added in commands.ts.
-//
-// Rule: every Commands.add() call must have a matching signature here.
-// Failing to keep these in sync produces `Property 'X' does not exist` errors
-// at compile time — which is exactly the feedback loop we want.
+// Augments the Cypress namespace with custom command type signatures.
 
 export {};
 
