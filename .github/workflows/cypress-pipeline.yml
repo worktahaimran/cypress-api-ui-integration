@@ -1,0 +1,91 @@
+name: Cypress E2E Pipeline
+
+on:
+  pull_request:
+    branches:
+      - main
+
+  # Allow manual trigger for debugging or on-demand regression runs
+  workflow_dispatch:
+
+jobs:
+  # ── Stage 1: Static Analysis ─────────────────────────────────────────────
+  # Run TypeScript compilation check before spinning up a full browser runner.
+  # Cheap, fast (~30 s), and catches type regressions before wasting minutes
+  # on Cypress installation and browser launch.
+  typecheck:
+    name: TypeScript — Type Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Compile TypeScript (no emit)
+        run: npm run typecheck
+
+  # ── Stage 2: Cypress E2E ──────────────────────────────────────────────────
+  # Runs against the live hosted Restful-Booker Platform.
+  # No server start required — target is an external URL.
+  cypress-e2e:
+    name: Cypress — E2E Tests (Chrome)
+    runs-on: ubuntu-latest
+    needs: typecheck   # Only run if typecheck passes
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # The official cypress-io/github-action handles:
+      #   - Node.js / npm install (with caching)
+      #   - Cypress binary caching (by Cypress version)
+      #   - Running all specs in cypress/e2e/**
+      - name: Run Cypress E2E tests
+        uses: cypress-io/github-action@v6
+        with:
+          browser: chrome
+          headed: false
+          # Poll the target URL before launching specs to detect outages early.
+          # Without this, the first test would fail with a confusing network
+          # error rather than a clear "site is down" message.
+          wait-on: 'https://automationintesting.online'
+          wait-on-timeout: 60
+        env:
+          # Credentials are stored as GitHub Actions repository secrets and
+          # injected at runtime.  Never hard-code credentials in this file.
+          # The CYPRESS_ prefix maps directly to Cypress.env('adminUsername').
+          CYPRESS_adminUsername: ${{ secrets.CYPRESS_ADMIN_USERNAME }}
+          CYPRESS_adminPassword: ${{ secrets.CYPRESS_ADMIN_PASSWORD }}
+
+      # ── Artifact: Screenshots ────────────────────────────────────────────
+      # Only uploaded on test failure — keeps storage costs low while still
+      # preserving evidence for post-mortem analysis.
+      - name: Upload screenshots on failure
+        uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: cypress-screenshots-${{ github.run_id }}
+          path: cypress/screenshots
+          retention-days: 7
+
+      # ── Artifact: Test Results (JUnit XML) ──────────────────────────────
+      # Useful for surfacing per-test pass/fail in the GitHub PR check summary.
+      # Requires adding cypress-junit-reporter to the project if desired.
+      # Kept here as a commented placeholder for teams that adopt it.
+      #
+      # - name: Publish JUnit test results
+      #   uses: dorny/test-reporter@v1
+      #   if: always()
+      #   with:
+      #     name: Cypress Test Results
+      #     path: cypress/results/*.xml
+      #     reporter: java-junit
