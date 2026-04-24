@@ -1,0 +1,19 @@
+{
+  "name": "restful-booker-cypress-enterprise",
+  "version": "1.0.0",
+  "description": "Enterprise-grade Cypress TypeScript E2E automation framework for the Restful-Booker Platform",
+  "author": "QA Automation Team",
+  "license": "MIT",
+  "scripts": {
+    "cy:run": "cypress run",
+    "cy:open": "cypress open",
+    "cy:run:smoke": "cypress run --env tags=smoke",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.4",
+    "cypress": "^13.17.0",
+    "cypress-plugin-api": "^2.12.1",
+    "typescript": "^5.7.2"
+  }
+}
